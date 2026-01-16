@@ -1,0 +1,172 @@
+﻿@page "/todo"
+@rendermode InteractiveServer
+@using Todolist.Models
+@inject IJSRuntime JS
+
+<h2>Kanban</h2>
+
+<div class="add-area">
+    <input @bind="newTodoTitle" placeholder="Nova tarefa" />
+    <button @onclick="AddTodoItem">Adicionar</button>
+
+</div>
+
+<div class="kanban">
+
+    <div class="column" data-status="ToDo">
+        <h3>A Fazer</h3>
+        @foreach (var item in todoitems.Where(t => t.Status == TodoStatus.ToDo))
+        {
+            <div class="card" @key="item" data-id="@item.Id">
+                @if (item.IsEditing)
+                {
+                    <input class="input" @bind="item.Title" />
+                    <button @onclick="() => SaveEdit(item)">Salvar</button>
+                    <button @onclick="() => CancelEdit(item)">Cancelar</button>
+                }
+                else
+                {
+                    <span>@item.Title</span>
+
+                    <div class="actions">
+                        <button @onclick="() => MoveTo(item, TodoStatus.Doing)">→</button>
+                        <button @onclick="() => StartEdit(item)">Editar</button>
+                        <button @onclick="() => DeleteTodoItem(item)">Excluir</button>
+                    </div>
+                }
+            </div>
+        }
+
+
+            </div>
+        
+
+    <div class="column" data-status="Doing">
+        <h3>Em Progresso</h3>
+        @foreach (var item in todoitems.Where(t => t.Status == TodoStatus.Doing))
+        {
+            <div class="card" @key="item" data-id="@item.Id">
+           @if (item.IsEditing)
+                {
+                    <input class="input" @bind="item.Title" />
+                    <button @onclick="() => SaveEdit(item)">Salvar</button>
+                    <button @onclick="() => CancelEdit(item)">Cancelar</button>
+                }
+                else
+                {
+                    <span>@item.Title</span>
+
+                    <div class="actions">
+                        <button @onclick="() => MoveTo(item, TodoStatus.ToDo)">←</button>
+                        <button @onclick="() => MoveTo(item, TodoStatus.Done)">→</button>
+                        <button @onclick="() => StartEdit(item)">Editar</button>
+                        <button @onclick="() => DeleteTodoItem(item)">Excluir</button>
+                    </div>
+                }
+                </div>
+            
+        }
+    </div>
+
+    <div class="column" data-status="Done">
+        <h3>Concluído</h3>
+        @foreach (var item in todoitems.Where(t => t.Status == TodoStatus.Done))
+        {
+            <div class="card" data-id="@item.Id">
+            @if (item.IsEditing)
+            {
+                <input class="input" @bind="item.Title" />
+                <button @onclick="() => SaveEdit(item)">Salvar</button>
+                <button @onclick="() => CancelEdit(item)">Cancelar</button>
+            }
+            else
+            {
+                <span>@item.Title</span>
+
+                <div class="actions">
+                    <button @onclick="() => MoveTo(item, TodoStatus.ToDo)">←</button>
+                    <button @onclick="() => MoveTo(item, TodoStatus.Done)">→</button>
+                    <button @onclick="() => StartEdit(item)">Editar</button>
+                    <button @onclick="() => DeleteTodoItem(item)">Excluir</button>
+                </div>
+            }
+        </div>
+            
+        }
+        </div>
+
+    </div>
+
+
+@code {
+    private List<TodoItem> todoitems = new();
+    private string newTodoTitle = "";
+
+    /* CREATE */
+    void AddTodoItem()
+    {
+        if (!string.IsNullOrWhiteSpace(newTodoTitle))
+        {
+            todoitems.Add(new TodoItem
+            {
+                Title = newTodoTitle,
+                Status = TodoStatus.ToDo
+            });
+
+            newTodoTitle = string.Empty;
+        }
+    }
+
+    /* DELETE */
+    void DeleteTodoItem(TodoItem item)
+    {
+        todoitems.Remove(item);
+    }
+
+    /* UPDATE - STATUS */
+    void MoveTo(TodoItem item, TodoStatus status)
+    {
+        item.Status = status;
+    }
+
+    /* UPDATE - TITLE */
+    void StartEdit(TodoItem item)
+    {
+        item.IsEditing = true;
+    }
+
+    void SaveEdit(TodoItem item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Title))
+            item.IsEditing = false;
+    }
+
+    void CancelEdit(TodoItem item)
+    {
+        item.IsEditing = false;
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await JS.InvokeVoidAsync(
+            "dragDropInterop.init",
+            DotNetObjectReference.Create(this)
+        );
+    }
+
+    
+
+    [JSInvokable]
+    public void OnItemDropped(string id, string status)
+    {
+        var guid = Guid.Parse(id);
+        var newStatus = Enum.Parse<TodoStatus>(status);
+
+        var item = todoitems.FirstOrDefault(i => i.Id == guid);
+        if (item is null) return;
+
+        item.Status = newStatus;
+        StateHasChanged();
+    }
+}

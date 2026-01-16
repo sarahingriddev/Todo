@@ -1,0 +1,121 @@
+﻿h3 {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 24px;
+    color: #333333;
+}
+
+input {
+    border-radius: 5px;
+    border: 1px solid rgb(128, 128, 128);
+  
+}
+
+button {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+    border: 1px solid rgb(128, 128, 128);
+}
+
+.kanban input {
+    border-radius: 5px;
+    border: 1px solid rgb(128, 128, 128);
+}
+
+.kanban button  {
+    border-radius: 5px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.kanban {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.add-area {
+    display: flex;
+    gap:.5rem;
+}
+
+.add-area input {
+     flex: 1;
+     padding: .5rem;
+     font-size: 1rem;
+}
+
+.add-area button {
+        padding: .5rem 1rem;
+        cursor: pointer;
+}
+
+
+.column {
+    flex: 1;
+    background-color: rgb(239, 239, 239);
+    padding: 1rem;
+    min-height: 400px;
+    border-radius: 5px;
+    border: 1px solid #ededed;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: background -2s;
+}
+
+    .column:hover {
+        background-color: #e0e0e0;
+
+    }
+
+.card {
+    
+    border-radius: 5px;
+    padding .75rem;
+    margin-bottom: .75rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    cursor: grab;
+}
+
+    .card:active {
+        cursor: grabbing;
+    }
+
+    .card span {
+        font-size: 1rem;
+        word-break:break-word;
+    }
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    padding:.5rem;
+    gap: .5rem;
+}
+
+.actions button {
+    border: none;
+    background: #e0e0e0;
+    padding: .25rem .5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: .875rem;
+}
+
+.action button:hover {
+    background: #d5d5d5;
+}
+
+.card span {
+    font-size: .875rem;
+    color: #666666;
+    padding: .5rem;
+}
+
+.card-content{
+    padding:5px;
+}
